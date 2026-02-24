@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="description" content="MoltRunner Reloaded - Collect cores, dodge enemies, burn AGI, mint X1X on X1 Blockchain" />
+  <title>MoltRunner Reloaded | X1 Blockchain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo-wrap">
+          <img class="logo-img" src="https://miro.medium.com/v2/1*BDcpUFC3efkjwrMCnVgCyQ.png" alt="X1 Logo" onerror="this.style.display='none'; this.parentElement.classList.add('fallback')" />
+        </div>
+        <div>
+          <div class="title">MoltRunner Reloaded</div>
+          <div class="subtitle">X1 Blockchain · Burn AGI · Mint X1X</div>
+        </div>
+      </div>
+      <div class="actions">
+        <div id="wallet-pill" class="pill">Wallet: not detected</div>
+        <button id="backpack-btn" class="btn secondary hidden">Open in Backpack</button>
+        <button id="connect-btn" class="btn primary">Connect Wallet</button>
+      </div>
+      <div class="backpack-hint hidden" id="backpack-hint">Best experience in Backpack browser</div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="layout">
+      <section class="main-panel">
+        
+        <div class="canvas-wrap">
+          <!-- HUD values tracked in JS, rendered on canvas -->
+          <div id="score" style="display:none">0</div>
+          <div id="agi-burned" style="display:none">0</div>
+          <div id="x1x-minted" style="display:none">0</div>
+          <div id="wave-display" style="display:none">1</div>
+          <div id="timer-display" style="display:none">0:00</div>
+          <div id="core-count" style="display:none">0/0</div>
+          <div id="wallet-address" style="display:none">—</div>
+          
+          <canvas id="game" width="1280" height="720"></canvas>
+          
+          <!-- Claiming overlay -->
+          <div id="claiming-overlay" class="claiming-overlay hidden">
+            <div class="claiming-spinner"></div>
+            <div class="claiming-text">Claiming rewards...</div>
+            <div class="claiming-subtext">Approve in your wallet</div>
+          </div>
+          
+          <div id="overlay" class="overlay">
+            <div class="overlay-title">MoltRunner Reloaded</div>
+            <div class="overlay-subtitle">Collect all cores · Reach the exit · Earn X1X</div>
+            <div class="overlay-actions">
+              <button id="claim-btn" class="btn claim-highlight" disabled>Claim Rewards</button>
+              <button id="start-btn" class="btn primary" disabled>Start Game</button>
+            </div>
+          </div>
+          
+          <!-- Touch controls (mobile) -->
+          <div id="touch-controls" class="touch-controls hidden">
+            <div class="touch-dpad">
+              <button id="touch-left" class="touch-btn" aria-label="Move Left">◀</button>
+              <button id="touch-up" class="touch-btn" aria-label="Climb Up">▲</button>
+              <button id="touch-down" class="touch-btn" aria-label="Climb Down">▼</button>
+              <button id="touch-right" class="touch-btn" aria-label="Move Right">▶</button>
+            </div>
+            <button id="touch-jump" class="touch-btn touch-jump" aria-label="Jump">JUMP</button>
+          </div>
+        </div>
+        
+        <div class="controls">
+          <div id="status" class="status">Connect wallet to start</div>
+        </div>
+        
+        <div class="hint">
+          <strong>How to Play</strong>
+          <div class="instructions">
+            <div class="instruction-item"><span class="instruction-icon">👛</span> Connect X1 or Backpack wallet</div>
+            <div class="instruction-item"><span class="instruction-icon">🎮</span> Arrow keys / WASD to move</div>
+            <div class="instruction-item"><span class="instruction-icon">🪜</span> Up/Down to climb ladders</div>
+            <div class="instruction-item"><span class="instruction-icon">⬆️</span> Space to jump</div>
+            <div class="instruction-item"><span class="instruction-icon">✦</span> Collect all X1X cores to open exit</div>
+            <div class="instruction-item"><span class="instruction-icon">🚪</span> Reach the exit to complete wave</div>
+            <div class="instruction-item"><span class="instruction-icon">👾</span> Avoid enemies — one hit = game over</div>
+            <div class="instruction-item"><span class="instruction-icon">🔥</span> Each wave burns more AGI</div>
+            <div class="instruction-item"><span class="instruction-icon">💰</span> Claim X1X after completing a wave</div>
+            <div class="instruction-item"><span class="instruction-icon">📈</span> Rewards double each wave!</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <div class="side-card">
+          <div class="card-title">📊 Global Stats</div>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="label">Total Burned</div>
+              <div id="total-burned" class="value">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="label">Total Minted</div>
+              <div id="total-minted" class="value">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="label">X1X Supply</div>
+              <div id="x1x-supply" class="value">0</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="side-card">
+          <div class="card-title">📈 Wave Rewards</div>
+          <div style="font-size: 13px; color: var(--muted); line-height: 1.8;">
+            <div>Wave 1: Burn 10 AGI → Mint 100 X1X</div>
+            <div>Wave 2: Burn 20 AGI → Mint 200 X1X</div>
+            <div>Wave 3: Burn 30 AGI → Mint 300 X1X</div>
+            <div style="margin-top: 4px; font-size: 11px; opacity: 0.7;">
+              Rewards scale with each wave. 60s per wave.
+              Collect all cores + reach exit to claim.
+              Die = restart from Wave 1.
+            </div>
+          </div>
+        </div>
+
+        <div class="side-card">
+          <div class="card-title">ℹ️ Controls</div>
+          <div style="font-size: 13px; color: var(--muted); line-height: 1.6;">
+            <div><strong>← → / A D</strong> — Move</div>
+            <div><strong>↑ ↓ / W S</strong> — Climb ladders</div>
+            <div><strong>Space</strong> — Jump</div>
+            <div><strong>F</strong> — Fullscreen</div>
+            <div style="margin-top: 8px; font-size: 11px; opacity: 0.7;">
+              Climb ladders, collect all X1X cores, reach the exit. Enemies chase you!
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="reward-notify" class="reward-notify hidden">✓ Rewards Claimed!</div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
